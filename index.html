@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Painel das Loterias</title>
+<meta name="claude:search" content="Painel de estatísticas das loterias da Caixa: Mega-Sena, Lotofácil, Quina, Lotomania, Dupla Sena, Timemania, Dia de Sorte, +Milionária e Super Sete. Mostra um volante colorido por frequência ou atraso, analisa o jogo marcado, gera jogos com filtros, salva e confere apostas. Gerador e conferidor de jogos de loteria.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@600;800&family=Sofia+Sans:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141414);--ink:light-dark(#171717,#f2f2f2);--mute:light-dark(#595959,#b3b3b3);--line:light-dark(#d9d9d9,#3a3a3a);--soft:light-dark(#f3f3f3,#202020);--band:#127a52;--c:light-dark(#127a52,#3fc48d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Sofia Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;line-height:1.08;margin:0}
+h2{font-size:34px;font-weight:800}h3{font-size:22px;font-weight:800}p{margin:0}
+.w{max-width:1240px;margin:auto;padding-inline:16px}
+.scroll{overflow-x:auto}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:6px 14px;font-weight:600}
+button.go{background:var(--band);border-color:var(--band);color:#fff}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+select,input,textarea{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:44px;width:100%}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.note{color:var(--mute);font-size:15px}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+#top{background:var(--band);color:#fff;padding-block:18px 32px}
+#top h1{font-size:32px;font-weight:800}
+#top .head{display:flex;justify-content:space-between;align-items:baseline;gap:4px 20px;flex-wrap:wrap}
+#tabs{display:flex;gap:6px;margin:14px 0 22px;padding:3px}
+#tabs button{flex:none;background:transparent;color:#fff;border-color:rgb(255 255 255/.5)}
+#tabs button[aria-pressed=true]{background:#fff;color:#171717;border-color:#fff}
+#hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:32px;align-items:start}
+#slip{background:var(--bg);color:var(--ink);border-radius:10px;padding:16px}
+#slip .row{justify-content:space-between;margin-bottom:12px}
+.seg{display:flex;gap:4px;flex-wrap:wrap}.seg button{padding:6px 11px}
+#grid{display:grid;gap:4px}
+#grid button{padding:0;min-height:0;height:var(--h,44px);border-radius:6px;border:0;font:800 19px "Sofia Sans Condensed","Arial Narrow",sans-serif;position:relative}
+#grid button.on{background:var(--ink)!important;color:var(--bg)!important;box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+#grid button.off{background:repeating-linear-gradient(45deg,var(--soft) 0 5px,var(--line) 5px 8px)!important;color:var(--mute)!important;text-decoration:line-through}
+#grid button.last::after{content:"";position:absolute;right:4px;top:4px;width:6px;height:6px;border-radius:9px;background:currentColor}
+#trevos{margin-top:12px}#trevos button.on{background:var(--ink);color:var(--bg)}
+#scale{height:8px;width:90px;display:inline-block;border-radius:4px;vertical-align:middle;margin-inline:6px;background:linear-gradient(90deg,color-mix(in oklab,var(--c) 8%,var(--bg)),var(--c))}
+.balls{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.ball{width:42px;height:42px;border-radius:50%;background:#fff;color:#171717;display:grid;place-items:center;font:800 20px "Sofia Sans Condensed","Arial Narrow",sans-serif}
+.sm .ball{width:33px;height:33px;font-size:16px}
+#side{display:grid;gap:22px}
+#an{border-top:1px solid rgb(255 255 255/.45);padding-top:18px}
+#facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 16px;margin:14px 0}
+#facts b{display:block;font:800 27px/1.05 "Sofia Sans Condensed","Arial Narrow",sans-serif}
+#facts span{font-size:14px}
+#top .acts button{background:transparent;color:#fff;border-color:rgb(255 255 255/.6)}#top .acts button.w1{background:#fff;color:#171717}
+#top :focus-visible{outline-color:#fff}#slip :focus-visible{outline-color:var(--ink)}
+@media(max-width:860px){#hero{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){#slip{padding:12px}#grid{gap:3px}#grid button{font-size:16px}}
+</style>
+<header id="top"><div class="w">
+<div class="head"><h1>Painel das Loterias</h1><span id="sub">Carregando resultados…</span></div>
+<nav id="tabs" class="scroll" aria-label="Loteria"></nav>
+<div id="hero">
+ <div id="slip">
+  <div class="row"><div class="seg" id="heat"></div><div class="seg" id="mark"></div></div>
+  <div id="grid"></div><div id="trevos" class="row"></div>
+  <p class="note" style="margin-top:12px"><span id="s0"></span><i id="scale"></i><span id="s1"></span>. O ponto marca o que saiu no último concurso.</p>
+ </div>
+ <div id="side">
+  <div><h2 id="lt"></h2><div id="lb"></div></div>
+  <div id="an"><h2 id="at"></h2><div id="facts"></div><p id="hist"></p>
+   <div class="row acts" style="margin-top:16px"><button class="w1" id="save">Salvar jogo</button><button id="fill">Completar</button><button id="undo">Desfazer</button><button id="clear">Limpar</button></div>
+   <p id="msg" role="status" style="margin-top:8px;min-height:24px"></p></div>
+ </div>
+</div></div></header>
+
+<style>
+.sec{padding-block:44px}.sec.alt{background:var(--soft)}
+.sec>.w>h2+p{margin:6px 0 20px;max-width:70ch}
+#gen{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:36px}
+#gf{display:grid;gap:14px;align-content:start}#gf label>span{display:block;font-weight:600;margin-bottom:4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px}.chk input{width:22px;height:22px;min-height:0;flex:none;accent-color:var(--band)}
+.game{border-top:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:center}
+.game .ns{font:800 21px/1.35 "Sofia Sans Condensed","Arial Narrow",sans-serif;font-variant-numeric:tabular-nums;word-spacing:.22em}
+.game .ns mark{background:var(--band);color:#fff;border-radius:4px;padding:0 3px}
+.tot{border-top:2px solid var(--ink);padding-top:12px;margin-top:0;justify-content:space-between}
+@media(max-width:860px){#gen{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.game{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="sec" id="gerador"><div class="w"><h2>Gerar jogos</h2>
+<p class="note">Escolha o critério e quantos jogos quer. Os números marcados no volante entram em todos; os excluídos ficam de fora.</p>
+<div id="gen"><div id="gf">
+ <label><span>Critério</span><select id="strat"><option value="mix">Equilibrado: quentes e atrasados</option><option value="hot">Quentes: mais sorteados no período</option><option value="late">Atrasados: há mais tempo sem sair</option><option value="cold">Frios: menos sorteados no período</option><option value="rnd">Aleatório, como a Surpresinha</option></select></label>
+ <div class="two"><label><span>Quantos jogos</span><input id="qtd" type="number" min="1" max="50" value="5"></label><label><span id="szl">Números por jogo</span><select id="size"></select></label></div>
+ <div id="filters"><label class="chk"><input type="checkbox" id="useF" checked><b>Só jogos com perfil comum</b></label>
+ <p class="note" id="fnote"></p></div>
+ <button class="go" id="run">Gerar jogos</button><p id="gmsg" role="status" class="note"></p></div>
+ <div id="out"></div></div></div></section>
+
+<section class="sec alt" id="meus"><div class="w"><h2>Meus jogos</h2>
+<p class="note" id="mnote">Confira os jogos salvos em qualquer concurso já realizado.</p>
+<div class="row" style="margin-bottom:14px"><label for="cc">Conferir no concurso</label><input id="cc" type="number" style="width:120px"><span id="ccr" class="note"></span></div>
+<div id="mine"></div></div></section>
+
+<style>
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 48px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 40px;margin-block:0 40px}
+.bar{display:grid;grid-template-columns:34px minmax(0,1fr) 76px;gap:10px;align-items:center;min-height:30px}
+.bar .num{font-weight:800;font-size:19px}.bar i{display:block;height:14px;border-radius:0 4px 4px 0;background:var(--c)}
+.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums;font-size:15px}
+.cols{display:flex;align-items:flex-end;gap:2px;height:170px;border-bottom:1px solid var(--mute);margin-top:12px}
+.cols div{flex:1;height:100%;display:flex;align-items:flex-end}.cols i{display:block;width:100%;background:var(--c);border-radius:4px 4px 0 0;min-height:1px}
+.cols div.me i{background:var(--ink)}.cols div:hover i,.bar:hover i{opacity:.75}
+.ax{display:flex;gap:2px;font-size:13px;color:var(--mute);margin-bottom:6px}.ax span{flex:1;text-align:center;white-space:nowrap}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left;font-weight:700}th button{border:0;background:none;padding:0;min-height:32px;text-align:right}
+#tb{max-height:460px;overflow:auto;margin-top:12px}#tb thead{position:sticky;top:0;background:var(--bg)}
+summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+#tip{position:fixed;z-index:9;pointer-events:none;background:var(--ink);color:var(--bg);padding:6px 10px;border-radius:6px;font-size:14px;max-width:240px}
+#bt{max-width:760px}#bt .bar{grid-template-columns:150px minmax(0,1fr) 64px;min-height:40px}#bt .bar i{height:20px}
+@media(max-width:860px){.g2,.g3{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){#bt .bar{grid-template-columns:112px minmax(0,1fr) 48px}th,td{padding:7px 5px;font-size:14px}}
+</style>
+<section class="sec" id="estatisticas"><div class="w"><h2>Estatísticas</h2><p class="note" id="snote"></p>
+<div class="seg" id="win" style="margin-bottom:28px"></div>
+<div class="g3"><div><h3>Mais sorteados</h3><div id="hot"></div></div><div><h3>Menos sorteados</h3><div id="cold"></div></div><div><h3>Mais atrasados</h3><div id="late"></div></div></div>
+<div class="g2" id="hists"></div>
+<div class="g2" style="margin-top:40px"><div id="pairs"><h3>Quem sai junto</h3><p class="note" style="margin:4px 0 10px">Números que mais acompanharam o escolhido no período.</p><label class="row"><span>Número</span><select id="pn" style="width:100px"></select></label><div id="pl" style="margin-top:10px"></div></div>
+<div id="extra"></div></div>
+<details style="margin-top:28px"><summary>Tabela completa, número a número</summary><div id="tb"></div></details></div></section>
+
+<section class="sec alt" id="funciona"><div class="w"><h2 id="bth"></h2><p class="note" id="btn"></p><div id="bt"></div></div></section>
+
+<section class="sec" id="dados"><div class="w"><div class="g2"><div><h2>Atualizar resultados</h2><p class="note" style="margin:6px 0 16px">Saiu um sorteio que ainda não está aqui? Digite o resultado e tudo é recalculado.</p>
+<div id="af" style="display:grid;gap:12px"><div class="two"><label>Concurso<input id="nc" type="number"></label><label>Data<input id="nd" type="date"></label></div><label><span id="nl">Números sorteados</span><input id="nn" inputmode="text" autocomplete="off"></label><button class="go" id="add">Adicionar resultado</button><p id="amsg" role="status" class="note"></p></div></div>
+<div><h2>Sobre os dados</h2><div class="note" style="display:grid;gap:10px;margin-top:6px"><p>Resultados da base aberta <a href="https://github.com/eitchtee/loterias.json" style="color:inherit">loterias.json</a> (licença MIT), que reúne os sorteios divulgados pela Caixa. <span id="miss"></span></p><p>Preços de aposta de dezembro de 2026. Confira resultado e valor no site oficial antes de apostar ou resgatar prêmio.</p><p>Este painel é independente e não tem vínculo com a Caixa. Não registra apostas. Loteria é para maiores de 18 anos: jogue só o que pode perder.</p></div></div></div></div></section>
+<div id="tip" hidden></div>
+
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,m=>'&#'+m.charCodeAt()+';');
+const nf=(x,d=0)=>x.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d}),rs=x=>x.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const C=(n,k)=>{if(k>n)return 0;let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return Math.round(r)};
+// k: sorteados | sz: tamanhos de aposta | p: preço | min: menor faixa premiada
+const L={
+'lotofacil':{n:'Lotofácil',k:15,lo:1,hi:25,sz:[15,20],p:3.5,min:11,g:5,c:'#8a1080',d:'#e07bd8'},
+'mega-sena':{n:'Mega-Sena',k:6,lo:1,hi:60,sz:[6,20],p:6,min:4,g:10,c:'#127a52',d:'#3fc48d'},
+'quina':{n:'Quina',k:5,lo:1,hi:80,sz:[5,15],p:3,min:2,g:10,c:'#2b1a8c',d:'#9a8cf5'},
+'lotomania':{n:'Lotomania',k:20,lo:0,hi:99,sz:[50,50],p:3,min:15,g:10,c:'#b45100',d:'#ff9d47'},
+'dupla-sena':{n:'Dupla Sena',k:6,lo:1,hi:50,sz:[6,15],p:3,min:3,g:10,c:'#a61324',d:'#f5808c'},
+'timemania':{n:'Timemania',k:7,lo:1,hi:80,sz:[10,10],p:3.5,min:3,g:10,c:'#00706b',d:'#3cc9c1'},
+'dia-de-sorte':{n:'Dia de Sorte',k:7,lo:1,hi:31,sz:[7,15],p:2.5,min:4,g:7,c:'#8f5a0a',d:'#e3ab52'},
+'mais-milionaria':{n:'+Milionária',k:6,lo:1,hi:50,sz:[6,12],p:6,min:2,g:10,c:'#2e3078',d:'#929bf0'},
+'super-sete':{n:'Super Sete',k:7,lo:0,hi:69,sz:[7,21],p:3,min:3,g:7,c:'#566b00',d:'#b5d140'}};
+let S={l:'lotofacil',sel:[],ex:[],tr:[],win:100,heat:'f',mark:'on',games:[],size:15},D=[],st={},undo=[],base={},T;
+const ss=()=>S.l==='super-sete',mm=()=>S.l==='mais-milionaria',cf=()=>L[S.l];
+const dig=x=>ss()?x%10:x,lab=x=>ss()?String(x%10):String(x).padStart(2,'0');
+const dt=s=>s.split('-').reverse().join('/');
+const all=()=>Array.from({length:cf().hi-cf().lo+1},(_,i)=>i+cf().lo);
+const nums=r=>S.l==='dupla-sena'?[...new Set([...r[2],...r[3]])]:r[2];
+const say=(i,t)=>{$(i).textContent=t};
+const perCol=a=>{const c=Array(7).fill(0);a.forEach(x=>c[x/10|0]++);return c};
+const mult=(a,t)=>{const c=cf();if(ss())return perCol(a).reduce((x,y)=>x*y,1);if(c.sz[0]===c.sz[1])return 1;return C(a.length,c.k)*(mm()?C(t.length,2):1)};
+const odds=(a,t)=>{const c=cf();if(ss())return 1e7/mult(a);if(c.sz[0]===c.sz[1])return C(c.hi-c.lo+1,c.k)/C(c.sz[0],c.k);return C(c.hi-c.lo+1,c.k)*(mm()?15:1)/mult(a,t)/(S.l==='dupla-sena'?1:1)};
+const valid=(a,t)=>a.length>=cf().sz[0]&&a.length<=cf().sz[1]&&(!ss()||perCol(a).every(x=>x>0&&x<4))&&(!mm()||t.length>=2);
+
+/* perfil de uma combinação */
+const isP=x=>[2,3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97].includes(x);
+const frame=x=>x<6||x>20||x%5<2;
+const F={par:['Pares',a=>a.filter(x=>dig(x)%2===0).length],sum:['Soma',a=>a.reduce((s,x)=>s+dig(x),0)],rep:['Repetidos do concurso anterior',(a,p)=>{const s=new Set(p);return a.filter(x=>s.has(x)).length}],pri:['Primos',a=>a.filter(x=>isP(dig(x))).length],seq:['Vizinhos (pares seguidos, como 07 e 08)',a=>{const s=new Set(a);return a.filter(x=>s.has(x+1)).length}],fra:['Na moldura do volante',a=>a.filter(frame).length]};
+const feats=()=>['par','sum','rep',...(ss()?['pri']:['seq','pri']),...(S.l==='lotofacil'?['fra']:[])];
+
+function build(){
+ const c=cf(),W=S.win?D.slice(-S.win):D,f={},l={},mg={},sm={},cnt={};
+ all().forEach(x=>{f[x]=0;l[x]=-1;mg[x]=0;cnt[x]=0});
+ W.forEach(r=>{r[2].forEach(x=>f[x]++);if(S.l==='dupla-sena')r[3].forEach(x=>f[x]++)});
+ D.forEach((r,i)=>nums(r).forEach(x=>{mg[x]=Math.max(mg[x],i-l[x]-1);l[x]=i;cnt[x]++}));
+ const late={};all().forEach(x=>{late[x]=D.length-1-l[x];mg[x]=Math.max(mg[x],late[x]);sm[x]=cnt[x]?D.length/cnt[x]:0});
+ st={W,f,late,mg,av:sm,h:{}};
+ const off=D.length-W.length;
+ feats().forEach(k=>{const v=[];W.forEach((r,i)=>{const p=D[off+i-1];if(k==='rep'&&!p)return;v.push(F[k][1](r[2],p&&p[2]))});const s=[...v].sort((a,b)=>a-b);st.h[k]={v,lo:s[Math.floor(s.length*.1)],hi:s[Math.min(s.length-1,Math.floor(s.length*.9))]}});
+}
+const barRow=(x,v,m,t)=>`<div class="bar" data-t="${esc(t)}"><span class="num">${lab(x)}</span><i style="width:${m?v/m*100:0}%"></i><span>${nf(v)}×</span></div>`;
+
+function draw(){
+ const c=cf();document.documentElement.style.setProperty('--band',c.c);document.documentElement.style.setProperty('--c',`light-dark(${c.c},${c.d})`);
+ $('tabs').innerHTML=Object.keys(L).map(k=>`<button data-l="${k}" aria-pressed="${k===S.l}">${L[k].n}</button>`).join('');
+ if(!D.length)return;
+ const last=D[D.length-1];
+ say('sub',`${nf(D.length)} concursos, até ${dt(last[1])}`);
+ say('lt',`Concurso ${last[0]}`);
+ const bl=a=>`<div class="balls ${a.length>10?'sm':''}">${a.map(x=>`<span class="ball">${lab(x)}</span>`).join('')}</div>`;
+ $('lb').innerHTML=`<p>${dt(last[1])}${S.l==='timemania'&&last[3]?' · Time do Coração: '+esc(last[3]):''}${mm()?' · Trevos '+last[3].join(' e '):''}</p>${bl(last[2])}${S.l==='dupla-sena'?`<p style="margin-top:12px">2º sorteio</p>${bl(last[3])}`:''}`;
+ $('win').innerHTML=[20,50,100,500,0].filter(x=>x<D.length).map(x=>`<button data-w="${x}" aria-pressed="${S.win===x}">${x?'Últimos '+x:'Todos'}</button>`).join('');
+ $('heat').innerHTML=[['f','Frequência'],['a','Atraso']].map(([k,n])=>`<button data-h="${k}" aria-pressed="${S.heat===k}">${n}</button>`).join('');
+ $('mark').innerHTML=[['on','Marcar'],['off','Excluir']].map(([k,n])=>`<button data-m="${k}" aria-pressed="${S.mark===k}">${n}</button>`).join('');
+ grid();stats();game();mine();fnote();sizes();
+}
+function grid(){
+ const c=cf(),src=S.heat==='f'?st.f:st.late,v=all().map(x=>src[x]),lo=Math.min(...v),hi=Math.max(...v),pr=new Set(nums(D[D.length-1]));
+ $('grid').style.gridTemplateColumns=`repeat(${c.g},minmax(0,1fr))`;
+ $('grid').style.setProperty('--h',S.l==='lotofacil'?'clamp(48px,7vw,74px)':S.l==='dia-de-sorte'?'54px':S.l==='lotomania'||ss()?'38px':'44px');
+ const o=ss()?Array.from({length:70},(_,i)=>(i%7)*10+(i/7|0)):all();
+ $('grid').innerHTML=o.map(x=>{const q=hi>lo?(src[x]-lo)/(hi-lo):0;return `<button data-n="${x}" class="${S.sel.includes(x)?'on':S.ex.includes(x)?'off':''} ${pr.has(x)?'last':''}" aria-pressed="${S.sel.includes(x)}" aria-label="${ss()?'coluna '+((x/10|0)+1)+', ':''}${lab(x)}" style="background:color-mix(in oklab,var(--c) ${8+q*92|0}%,var(--bg));color:${q>.6?'light-dark(#fff,#111)':'var(--ink)'}" data-t="${ss()?'Coluna '+((x/10|0)+1)+', número ':''}${lab(x)}: saiu ${nf(st.f[x])}× no período; ${st.late[x]?'há '+st.late[x]+' concursos sem sair':'saiu no último'}">${lab(x)}</button>`}).join('');
+ say('s0',S.heat==='f'?`${lo}× no período`:`${lo} concursos sem sair`);say('s1',S.heat==='f'?`${hi}×`:`${hi}`);
+ $('trevos').innerHTML=mm()?'<b>Trevos</b>'+[1,2,3,4,5,6].map(t=>`<button data-tr="${t}" class="${S.tr.includes(t)?'on':''}" aria-pressed="${S.tr.includes(t)}">${t}</button>`).join(''):'';
+}
+const ac=n=>n+(n===1?' acerto':' acertos');
+const hits=(a,r)=>{const s=new Set(a);return r.filter(x=>s.has(x)).length};
+const won=(h,th)=>S.l==='lotomania'?h>=15||h===0:mm()?h>=4||(h>=2&&th>=1):h>=cf().min;
+function game(){
+ const c=cf(),a=S.sel,n=a.length,ok=valid(a,S.tr);
+ say('at',n?`Seu jogo: ${n} ${n===1?'número':'números'}`:'Marque seu jogo no volante');
+ const last=D[D.length-1],f=[[String(F.par[1](a)),'pares'],[nf(F.sum[1](a)),'soma'],[String(F.rep[1](a,last[2])),'repetidos do último'],[String(F.pri[1](a)),'primos']];
+ if(!ss())f.push([String(F.seq[1](a)),'vizinhos']);
+ f.push([ok?rs(mult(a,S.tr)*c.p):'–','custo da aposta']);
+ $('facts').innerHTML=n?f.map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join(''):'';
+ if(!n){say('hist',`A cor mostra ${S.heat==='f'?'quem mais saiu':'quem está há mais tempo sem sair'}. Marque ${c.sz[0]===c.sz[1]?c.sz[0]:`de ${c.sz[0]} a ${c.sz[1]}`} números${mm()?' e 2 trevos':''}, ou use Completar.`);return}
+ if(!ok){say('hist',ss()?'Marque de 1 a 3 números em cada uma das 7 colunas.':n<c.sz[0]?`Faltam ${c.sz[0]-n} para a aposta mínima.`:n>c.sz[1]?`Máximo de ${c.sz[1]} números por aposta.`:'Escolha pelo menos 2 trevos.');return}
+ let w=0,b=0,bc=0;D.forEach(r=>{(S.l==='dupla-sena'?[r[2],r[3]]:[r[2]]).forEach(q=>{const h=hits(a,q);if(won(h,mm()?hits(S.tr,r[3]):0))w++;if(h>b){b=h;bc=r[0]}})});
+ say('hist',`Chance do prêmio principal: 1 em ${nf(Math.round(odds(a,S.tr)))}${S.l==='dupla-sena'?' por sorteio':''}. Em todo o histórico, este jogo teria sido premiado ${nf(w)} ${w===1?'vez':'vezes'}; o melhor resultado foi ${ac(b)}, no concurso ${bc}.`);
+}
+function sizes(){const c=cf();S.size=Math.min(Math.max(S.size,c.sz[0]),c.sz[1]);const o=[];for(let i=c.sz[0];i<=c.sz[1];i++)o.push(`<option ${i===S.size?'selected':''}>${i}</option>`);$('size').innerHTML=o.join('');$('size').disabled=o.length<2}
+const canF=()=>S.size===cf().k;
+function fnote(){const c=cf();$('useF').disabled=!canF();
+ say('fnote',canF()?`Pares de ${st.h.par.lo} a ${st.h.par.hi}, soma de ${st.h.sum.lo} a ${st.h.sum.hi}, repetidos de ${st.h.rep.lo} a ${st.h.rep.hi}. É a faixa em que ficou a maioria dos sorteios do período.`:`Vale só para apostas de ${c.k} números, o mesmo tanto que é sorteado.`)}
+function stats(){
+ const A=all().filter(x=>1),n=st.W.length,by=(o,s)=>[...A].sort((x,y)=>s*(o[y]-o[x])||x-y).slice(0,10),mf=Math.max(...A.map(x=>st.f[x])),ml=Math.max(...A.map(x=>st.late[x]));
+ const c=cf(),per=ss()?1/10:c.k/(c.hi-c.lo+1)*(S.l==='dupla-sena'?2:1);
+ say('snote',`Nos ${nf(n)} concursos do período, cada número deveria sair perto de ${nf(n*per,n*per<20?1:0)} vezes. ${ss()?'Aqui, 3·7 quer dizer coluna 3, número 7.':'Diferenças em torno disso são normais em sorteios ao acaso.'}`);
+ const row=(x,v,m,t)=>ss()?barRow(x,v,m,t).replace(/<span class="num">.*?<\/span>/,`<span class="num">${(x/10|0)+1}·${x%10}</span>`):barRow(x,v,m,t);
+ $('hot').innerHTML=by(st.f,1).map(x=>row(x,st.f[x],mf,`${nf(st.f[x]/n*100,1)} por 100 concursos`)).join('');
+ $('cold').innerHTML=by(st.f,-1).map(x=>row(x,st.f[x],mf,`${nf(st.f[x]/n*100,1)} por 100 concursos`)).join('');
+ $('late').innerHTML=by(st.late,1).map(x=>row(x,st.late[x],ml,`Recorde sem sair: ${st.mg[x]} concursos`).replace('×</span>',' conc.</span>')).join('');
+ $('hists').innerHTML=feats().map(k=>{const h=st.h[k],mn=Math.min(...h.v),mx=Math.max(...h.v),step=Math.max(1,Math.ceil((mx-mn+1)/16)),b=[];for(let i=Math.floor(mn/step)*step;i<=mx;i+=step)b.push([i,0]);const b0=b[0][0];h.v.forEach(v=>b[(v-b0)/step|0][1]++);const top=Math.max(...b.map(x=>x[1]));
+  const me=S.sel.length===c.k&&valid(S.sel,[1,2])?F[k][1](S.sel,D[D.length-1][2]):null;
+  return `<div><h3>${F[k][0]}</h3><p class="note">Na maioria das vezes, de ${nf(h.lo)} a ${nf(h.hi)}.${me!==null?` Seu jogo: ${nf(me)}.`:''}</p><div class="cols">${b.map(([i,q])=>`<div class="${me!==null&&me>=i&&me<i+step?'me':''}" data-t="${step>1?nf(i)+' a '+nf(i+step-1):i}: ${nf(q)} concursos (${nf(q/h.v.length*100,1)}%)"><i style="height:${q/top*100}%"></i></div>`).join('')}</div><div class="ax">${b.map(([i],j)=>`<span>${step>1?(j%4?'':nf(i)):i}</span>`).join('')}</div></div>`}).join('');
+ $('pairs').hidden=ss();
+ if(!ss()){const cur=$('pn').dataset.l===S.l?+$('pn').value:by(st.f,1)[0];$('pn').dataset.l=S.l;$('pn').innerHTML=A.map(x=>`<option value="${x}" ${x===cur?'selected':''}>${lab(x)}</option>`).join('');pair()}
+ const E=$('extra');E.innerHTML='';
+ const tally=(g,t,note)=>{const m={};st.W.forEach(r=>g(r).forEach(x=>m[x]=(m[x]||0)+1));const o=Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,10);E.innerHTML=`<h3>${t}</h3><p class="note" style="margin:4px 0 10px">${note}</p>`+o.map(([x,v])=>`<div class="bar" style="grid-template-columns:minmax(0,170px) minmax(0,1fr) 50px"><span>${esc(x)}</span><i style="width:${v/o[0][1]*100}%"></i><span>${v}×</span></div>`).join('')};
+ if(mm())tally(r=>r[3],'Trevos','Quantas vezes cada trevo saiu no período.');
+ else if(S.l==='timemania')tally(r=>r[3]?[r[3]]:[],'Time do Coração','Os times mais sorteados no período.');
+ else if(S.l==='dia-de-sorte')E.innerHTML='<h3>Mês da Sorte</h3><p class="note" style="margin-top:4px">A base de resultados não traz o mês sorteado. Escolha o seu na hora de apostar.</p>';
+ $('pairs').style.gridColumn=E.innerHTML?'':'1/-1';
+ table();
+}
+let so=['n',1];
+function table(){const v={n:x=>x,f:x=>st.f[x],l:x=>st.late[x],a:x=>st.av[x],m:x=>st.mg[x]},h=[['n','Número'],['f','Saiu'],['l','Atraso'],['a','Atraso médio'],['m','Maior atraso']];
+ $('tb').innerHTML=`<table><thead><tr>${h.map(([k,n])=>`<th aria-sort="${so[0]===k?(so[1]>0?'ascending':'descending'):'none'}"><button data-s="${k}">${n}${so[0]===k?(so[1]>0?' ↑':' ↓'):''}</button></th>`).join('')}</tr></thead><tbody>${all().sort((x,y)=>so[1]*(v[so[0]](x)-v[so[0]](y))||x-y).map(x=>`<tr><td>${ss()?`${(x/10|0)+1}·`:''}${lab(x)}</td><td>${nf(st.f[x])}</td><td>${st.late[x]}</td><td>${nf(Math.max(0,st.av[x]-1),1)}</td><td>${st.mg[x]}</td></tr>`).join('')}</tbody></table>`}
+function pair(){const n=+$('pn').value,m={};st.W.forEach(r=>(S.l==='dupla-sena'?[r[2],r[3]]:[r[2]]).forEach(q=>{if(q.includes(n))q.forEach(x=>{if(x!==n)m[x]=(m[x]||0)+1})}));const o=Object.entries(m).sort((a,b)=>b[1]-a[1]||a[0]-b[0]).slice(0,8);$('pl').innerHTML=o.length?o.map(([x,v])=>barRow(+x,v,o[0][1],`${lab(n)} e ${lab(+x)} saíram juntos ${v}×`)).join(''):'<p class="note">Não saiu no período.</p>'}
+
+/* gerador */
+function weights(s){const A=all(),z=o=>{const v=A.map(x=>o[x]),m=v.reduce((a,b)=>a+b)/v.length,d=Math.sqrt(v.reduce((a,b)=>a+(b-m)**2,0)/v.length)||1;return x=>Math.max(-2.5,Math.min(2.5,(o[x]-m)/d))},f=z(st.f),l=z(st.late);
+ return {rnd:()=>1,hot:x=>Math.exp(1.3*f(x)),cold:x=>Math.exp(-1.3*f(x)),late:x=>Math.exp(1.3*l(x)),mix:x=>Math.exp(1.1*f(x))+Math.exp(1.1*l(x))}[s]}
+function pick(pool,k,w){const p=[...pool],o=[];while(o.length<k&&p.length){const q=p.map(w);let r=Math.random()*q.reduce((a,b)=>a+b,0),i=0;while(i<p.length-1&&(r-=q[i])>0)i++;o.push(p.splice(i,1)[0])}return o}
+function make(size,fix,w){const free=all().filter(x=>!fix.includes(x)&&!S.ex.includes(x));if(!ss())return [...fix,...pick(free,size-fix.length,w)].sort((a,b)=>a-b);
+ let o=[...fix];for(let c=0;c<7;c++)if(!o.some(x=>(x/10|0)===c))o.push(...pick(free.filter(x=>(x/10|0)===c),1,w));
+ while(o.length<size){const cc=perCol(o),q=free.filter(x=>!o.includes(x)&&cc[x/10|0]<3);if(!q.length)break;o.push(...pick(q,1,w))}return o.sort((a,b)=>a-b)}
+const trev=()=>mm()?[...S.tr,...pick([1,2,3,4,5,6].filter(t=>!S.tr.includes(t)),Math.max(0,2-S.tr.length),()=>1)].sort():[];
+function generate(){
+ const q=Math.min(50,Math.max(1,+$('qtd').value||1)),size=S.size,w=weights($('strat').value),fix=S.sel,seen=new Set(),o=[],use=canF()&&$('useF').checked;
+ if(fix.length>size)return say('gmsg',`Há ${fix.length} números marcados no volante, mais do que os ${size} do jogo. Desmarque alguns.`);
+ if(fix.length===size&&q>1)return say('gmsg','O volante já tem um jogo completo marcado. Toque em Limpar, ou deixe só os números que quer fixar.');
+ for(let t=0;o.length<q&&t<3000;t++){const a=make(size,fix,w);if(a.length!==size||(ss()&&!perCol(a).every(x=>x>0&&x<4)))continue;
+  if(use&&!['par','sum','rep'].every(k=>{const v=F[k][1](a,D[D.length-1][2]);return v>=st.h[k].lo&&v<=st.h[k].hi}))continue;
+  const tr=trev(),id=a+'|'+tr;if(seen.has(id))continue;seen.add(id);o.push({n:a,t:tr})}
+ S.games=o;say('gmsg',o.length<q?(o.length?`Só foi possível montar ${o.length} jogos diferentes com essas escolhas.`:'Nenhum jogo atende a essas escolhas. Desmarque ou libere alguns números, ou desligue o perfil comum.'):'');games()}
+const txt=(a,t,hit)=>{const p=x=>hit&&hit.has(x)?`<mark>${lab(x)}</mark>`:lab(x);return (ss()?Array.from({length:7},(_,c)=>a.filter(x=>(x/10|0)===c).map(p).join('/')).join(' '):a.map(p).join(' '))+(t&&t.length?` + trevos ${t.join(' ')}`:'')};
+function games(){$('out').innerHTML=S.games.length?S.games.map((g,i)=>`<div class="game"><div><div class="ns">${txt(g.n,g.t)}</div><div class="note">${F.par[1](g.n)} pares, soma ${nf(F.sum[1](g.n))}, ${F.rep[1](g.n,D[D.length-1][2])} repetidos do último</div></div><div class="row"><button data-see="${i}">Ver no volante</button><button data-keep="${i}">Salvar</button></div></div>`).join('')+`<div class="row tot"><b>${S.games.length} ${S.games.length===1?'jogo':'jogos'}: ${rs(S.games.reduce((s,g)=>s+mult(g.n,g.t)*cf().p,0))}</b><div class="row"><button id="keepall">Salvar todos</button><button id="copy">Copiar</button></div></div>`:''}
+
+/* jogos salvos: conta do Claude quando houver, senão este navegador */
+const store={m:null,items:{},pend:{},db:null,path:''},ls={get(){try{return JSON.parse(localStorage.getItem('painel-loterias')||'{}')}catch{return {}}},set(){try{localStorage.setItem('painel-loterias',JSON.stringify(store.items));return true}catch{return false}}};
+async function put(id,v){const old=store.items[id];if(v)store.items[id]=v;else delete store.items[id];store.pend[id]=v||null;
+ if(!store.m)return;
+ if(store.m==='ls'){delete store.pend[id];if(!ls.set())say('msg','Este navegador não deixou salvar. O jogo some ao fechar a página.');return}
+ try{const d=store.db.doc(store.path+'/'+id);await(v?d.set(v):d.delete());delete store.pend[id]}catch(e){delete store.pend[id];if(old)store.items[id]=old;else delete store.items[id];merge();draw();say('msg','Não consegui salvar. Tente de novo.')}}
+async function boot(){
+ let ok=false;try{if(self.claude?.use){const [db,u]=await Promise.all([claude.use('db'),claude.use('user')]);const id=db&&u&&await u.id();if(id){store.db=db;store.path='data/users/'+id;ok=true}}}catch{}
+ const flush=()=>Object.entries({...store.pend}).forEach(([i,v])=>put(i,v));
+ if(!ok){store.m='ls';store.items={...ls.get(),...store.items};Object.entries(store.pend).forEach(([i,v])=>{if(!v)delete store.items[i]});flush();refresh();return}
+ store.m='db';store.db.collection(store.path).onSnapshot(q=>{const o={};q.docs.forEach(d=>o[d.id]=d.data());Object.entries(store.pend).forEach(([i,v])=>{if(v)o[i]=v;else delete o[i]});store.items=o;refresh()},()=>say('mnote','Não consegui carregar os jogos salvos. Recarregue a página para tentar de novo.'));flush()}
+const refresh=()=>{if(D.length){merge();build();draw()}};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const keep=(n,t)=>{const k=JSON.stringify([n,t]);if(Object.values(store.items).some(g=>g.kind==='jogo'&&g.l===S.l&&JSON.stringify([g.n,g.t])===k))return false;put(uid(),{kind:'jogo',l:S.l,n:[...n],t:[...t],ts:Date.now()});return true};
+function mine(){
+ const list=Object.entries(store.items).filter(([,g])=>g.kind==='jogo'&&g.l===S.l&&Array.isArray(g.n)).sort((a,b)=>b[1].ts-a[1].ts),last=D[D.length-1];
+ if(!$('cc').value||$('cc').dataset.l!==S.l){$('cc').value=last[0];$('cc').dataset.l=S.l}
+ const r=D.find(x=>x[0]===+$('cc').value);say('ccr',r?`${dt(r[1])}: ${txt(r[2])}${S.l==='dupla-sena'?' | 2º sorteio: '+txt(r[3]):''}${mm()?' + trevos '+r[3].join(' '):''}`:'Este concurso não está na base.');
+ $('mine').innerHTML=list.length?list.map(([id,g])=>{let s='',h=null;if(r){h=new Set(r[2]);const x=hits(g.n,r[2]),th=mm()?hits(g.t,r[3]):0;s=`${ac(x)}${mm()?` e ${th} ${th===1?'trevo':'trevos'}`:''}`;let w=won(x,th);if(S.l==='dupla-sena'){const y=hits(g.n,r[3]);s=`${ac(x)} no 1º sorteio, ${y} no 2º`;w=w||won(y);if(y>x)h=new Set(r[3])}s+=w?'. <b>Faixa premiada!</b>':''}
+  return `<div class="game"><div><div class="ns">${txt(g.n,g.t,h)}</div><div class="note">${s}</div></div><div class="row"><button data-open="${esc(id)}">Abrir</button><button data-del="${esc(id)}">Excluir</button></div></div>`}).join(''):`<p>Nenhum jogo de ${cf().n} salvo ainda. Marque no volante ou gere acima e toque em Salvar.</p>`}
+
+/* teste das estratégias no passado */
+function backtest(){
+ const c=cf(),V=50,A=all(),fr=new Int32Array(c.hi+1),la=new Int32Array(c.hi+1).fill(-1);let h=0,l=0,n=0;const m=c.sz[0];
+ const top=s=>{if(!ss())return new Set([...A].sort((x,y)=>s(y)-s(x)||((x*7919)%101)-((y*7919)%101)).slice(0,m));const o=new Set();for(let q=0;q<7;q++){let b=q*10;for(let d=1;d<10;d++)if(s(q*10+d)>s(b))b=q*10+d;o.add(b)}return o};
+ D.forEach((r,i)=>{if(i>=V){const a=top(x=>fr[x]),b=top(x=>-la[x]);r[2].forEach(x=>{if(a.has(x))h++;if(b.has(x))l++});n++;D[i-V][2].forEach(x=>fr[x]--)}r[2].forEach(x=>{fr[x]++;la[x]=i})});
+ const e=ss()?.7:m*c.k/(c.hi-c.lo+1);h/=n;l/=n;const mx=Math.max(h,l,e),df=Math.max(Math.abs(h-e),Math.abs(l-e));
+ say('bth','Apostar nos quentes ou nos atrasados dá mais acertos?');
+ say('btn',`Refizemos ${nf(n)} concursos da ${c.n}, sempre com a aposta mínima e só com o que já se sabia antes de cada sorteio. A diferença para um jogo qualquer foi de no máximo ${nf(df,2)} acerto por concurso. Cada sorteio é independente: a estatística ajuda a organizar seus jogos, mas não aumenta a chance de ganhar.`);
+ $('bt').innerHTML=[['Mais quentes',h],['Mais atrasados',l],['Jogo qualquer',e]].map(([t,v])=>`<div class="bar" data-t="Média de acertos por concurso"><span>${t}</span><i style="width:${v/mx*100}%"></i><span><b>${nf(v,2)}</b></span></div>`).join('')+'<p class="note">Média de acertos por concurso.</p>'}
+
+/* dados */
+function merge(){const b=base[S.l]||[],h=new Set(b.map(r=>r[0]));D=[...b,...Object.values(store.items).filter(g=>g.kind==='sorteio'&&g.l===S.l&&!h.has(g.c)).map(g=>[g.c,g.d,g.n,...(g.x?[g.x]:[])])].sort((a,b)=>a[0]-b[0])}
+async function load(l,first){
+ if(!L[l])l='lotofacil';const tk=T={};
+ if(!first)Object.assign(S,{sel:[],ex:[],tr:[],games:[],size:L[l].sz[0]});S.l=l;undo=[];say('sub','Carregando resultados…');
+ try{if(!base[l]){const r=await fetch('data/'+l+'.json');if(!r.ok)throw 0;const j=await r.json();base[l]=l==='super-sete'?j.map(x=>[x[0],x[1],x[2].map((d,i)=>i*10+d)]):j}}catch{if(tk===T)say('sub','Não consegui carregar os resultados. Toque na loteria para tentar de novo.');return}
+ if(tk!==T)return;merge();if(S.win>=D.length)S.win=0;build();if(!S.games.length){generate()}draw();games();backtest();document.querySelector('#tabs [aria-pressed=true]').scrollIntoView({block:'nearest',inline:'center'});
+ const g=D[D.length-1][0]-D.length;say('miss',g>0?`Nesta modalidade, ${g} concurso ficou de fora porque o registro original tem erro.`:'');
+ say('nl',l==='dupla-sena'?'Números sorteados (12: 1º e depois 2º sorteio)':l==='mais-milionaria'?'Números sorteados (6) e depois os 2 trevos':l==='super-sete'?'Número de cada coluna (7, na ordem)':`Números sorteados (${L[l].k})`);
+ $('nc').value=D[D.length-1][0]+1;try{localStorage.setItem('painel-aba',l)}catch{}
+}
+const snap=()=>{undo.push(JSON.stringify([S.sel,S.ex,S.tr]));if(undo.length>50)undo.shift()},ch=()=>{say('msg','');grid();game();stats()};
+$('tabs').onclick=e=>{const b=e.target.closest('[data-l]');if(b)load(b.dataset.l)};
+$('heat').onclick=e=>{const h=e.target.dataset.h;if(h){S.heat=h;draw()}};
+$('mark').onclick=e=>{const m=e.target.dataset.m;if(m){S.mark=m;draw()}};
+$('win').onclick=e=>{const w=e.target.dataset.w;if(w!==undefined){S.win=+w;build();draw()}};
+$('grid').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;const x=+b.dataset.n;snap();const a=S.mark==='on'?'sel':'ex',o=a==='sel'?'ex':'sel',had=S[a].includes(x)||S[o].includes(x);
+ if(!had&&a==='sel'&&(S.sel.length>=cf().sz[1]||(ss()&&S.sel.filter(y=>(y/10|0)===(x/10|0)).length>2))){undo.pop();return say('msg',ss()?'Máximo de 3 números por coluna.':`Máximo de ${cf().sz[1]} números por aposta.`)}
+ S.sel=S.sel.filter(y=>y!==x);S.ex=S.ex.filter(y=>y!==x);if(!had)S[a]=[...S[a],x].sort((p,q)=>p-q);ch();$('grid').querySelector(`[data-n="${x}"]`).focus({preventScroll:true})};
+$('trevos').onclick=e=>{const t=+e.target.dataset.tr;if(!t)return;snap();S.tr=S.tr.includes(t)?S.tr.filter(x=>x!==t):[...S.tr,t].sort();ch()};
+$('undo').onclick=()=>{const u=undo.pop();if(u){[S.sel,S.ex,S.tr]=JSON.parse(u);ch()}};
+$('clear').onclick=()=>{snap();S.sel=[];S.ex=[];S.tr=[];ch()};
+$('fill').onclick=()=>{const a=make(Math.max(S.size,S.sel.length),S.sel,weights($('strat').value));snap();S.sel=a;S.tr=trev();ch();if(!valid(a,S.tr))say('msg','Há números excluídos demais para completar o jogo.')};
+$('save').onclick=()=>{if(!valid(S.sel,S.tr))return say('msg','Complete o jogo antes de salvar.');const k=keep(S.sel,S.tr);mine();say('msg',k?'Jogo salvo em Meus jogos.':'Este jogo já estava salvo.')};
+$('size').onchange=e=>{S.size=+e.target.value;fnote()};$('run').onclick=generate;$('pn').onchange=pair;$('cc').oninput=mine;
+$('out').onclick=async e=>{const b=e.target,d=b.dataset;if(d.see){const g=S.games[d.see];snap();S.sel=[...g.n];S.tr=[...g.t];S.ex=[];ch();$('top').scrollIntoView({behavior:'smooth'})}
+ else if(d.keep){const g=S.games[d.keep];keep(g.n,g.t);b.textContent='Salvo';mine()}
+ else if(b.id==='keepall'){S.games.forEach(g=>keep(g.n,g.t));b.textContent='Salvos';mine()}
+ else if(b.id==='copy'){try{await navigator.clipboard.writeText(cf().n+'\n'+S.games.map(g=>txt(g.n,g.t)).join('\n'));b.textContent='Copiado'}catch{say('gmsg','Não consegui copiar. Selecione os jogos e copie manualmente.')}}};
+$('mine').onclick=e=>{const d=e.target.dataset;if(d.open){const g=store.items[d.open];snap();S.sel=[...g.n];S.tr=[...g.t];S.ex=[];ch();$('top').scrollIntoView({behavior:'smooth'})}else if(d.del){if(e.target.dataset.sure){put(d.del,null);mine()}else{e.target.dataset.sure=1;e.target.textContent='Confirmar exclusão'}}};
+$('tb').onclick=e=>{const s=e.target.dataset.s;if(s){so=so[0]===s?[s,-so[1]]:[s,s==='n'?1:-1];table()}};
+$('add').onclick=()=>{const c=cf(),v=($('nn').value.match(/\d+/g)||[]).map(Number),no=+$('nc').value,d=$('nd').value,need=S.l==='dupla-sena'?12:mm()?8:c.k;
+ if(!no||!d)return say('amsg','Informe o concurso e a data.');if(D.some(r=>r[0]===no))return say('amsg',`O concurso ${no} já está na base.`);
+ if(v.length!==need)return say('amsg',`Digite ${need} números; você digitou ${v.length}.`);
+ let n=v.slice(0,c.k),x=v.slice(c.k);const bad=a=>a.some(y=>y<c.lo||y>(ss()?9:c.hi))||(!ss()&&new Set(a).size!==a.length);
+ if(bad(n)||(S.l==='dupla-sena'&&bad(x))||(mm()&&(x[0]===x[1]||x.some(y=>y<1||y>6))))return say('amsg','Há número repetido ou fora do volante.');
+ n=ss()?n.map((q,i)=>i*10+q):n.sort((a,b)=>a-b);x.sort((a,b)=>a-b);
+ put(uid(),{kind:'sorteio',l:S.l,c:no,d,n,...(x.length?{x}:{}),ts:Date.now()});merge();build();$('cc').value='';draw();backtest();$('nn').value='';$('nc').value=no+1;say('amsg',`Concurso ${no} adicionado.`)};
+const tip=$('tip'),show=e=>{const t=e.target.closest?.('[data-t]');if(!t){tip.hidden=true;return}tip.textContent=t.dataset.t;tip.hidden=false;const r=t.getBoundingClientRect(),w=tip.offsetWidth;tip.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';tip.style.top=(r.top>60?r.top-tip.offsetHeight-6:r.bottom+6)+'px'};
+addEventListener('pointerover',show);addEventListener('focusin',show);addEventListener('scroll',()=>tip.hidden=true,{passive:true});
+const F2=['strat','qtd','useF','nn','nd'];
+self.claude?.hot?.snapshot(()=>({S,f:F2.map(i=>i==='useF'?$(i).checked:$(i).value)}));
+const start=d=>{let l='lotofacil';try{l=localStorage.getItem('painel-aba')||l}catch{}if(d?.S){S={...S,...d.S};F2.forEach((i,j)=>{if(i==='useF')$(i).checked=d.f[j];else $(i).value=d.f[j]});l=S.l}else S.size=(L[l]||L.lotofacil).sz[0];draw();load(l,true);boot()};
+self.claude?.hot?.ready?self.claude.hot.ready(start):start(self.claude?.hot?.data);
+}</script></body></html>
